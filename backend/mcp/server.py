@@ -197,6 +197,12 @@ TOOLS = [
                     "type": "boolean",
                     "description": "Simulate onboarding without modifying remote GitHub/Vercel (default false)",
                     "default": False
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": ["publica", "app"],
+                    "description": "publica = indexable web (proxied CNAME in Cloudflare); app = also adds the host to the Cloudflare noindex rule (default publica)",
+                    "default": "publica"
                 }
             },
             "required": ["project_path"]
@@ -356,7 +362,8 @@ def handle_praxia_onboard_project(
     repo_name: Optional[str] = None,
     is_private: bool = False,
     intensity: str = "balanced",
-    dry_run: bool = False
+    dry_run: bool = False,
+    visibility: str = "publica",
 ) -> Dict[str, Any]:
     from backend.orchestration.onboarder import project_onboarder
     return project_onboarder.onboard(
@@ -366,7 +373,8 @@ def handle_praxia_onboard_project(
         repo_name=repo_name,
         is_private=is_private,
         intensity=intensity,
-        dry_run=dry_run
+        dry_run=dry_run,
+        visibility=visibility,
     )
 
 def call_tool(name: str, arguments: Dict[str, Any]) -> Any:
@@ -402,7 +410,8 @@ def call_tool(name: str, arguments: Dict[str, Any]) -> Any:
             repo_name=arguments.get("repo_name"),
             is_private=arguments.get("is_private", False),
             intensity=arguments.get("intensity", "balanced"),
-            dry_run=arguments.get("dry_run", False)
+            dry_run=arguments.get("dry_run", False),
+            visibility=arguments.get("visibility", "publica"),
         )
     else:
         raise ValueError(f"Unknown tool: {name}")

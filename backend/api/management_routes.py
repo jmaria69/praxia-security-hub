@@ -1,6 +1,6 @@
 """API Routes for Project Registry & BLA Protection & Privacy Controls."""
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import APIRouter, HTTPException, Depends, status
 from pydantic import BaseModel
 from backend.core.project_registry import project_registry, ProjectConfig
@@ -41,6 +41,8 @@ class OnboardRequest(BaseModel):
     intensity: str = "balanced"
     skip_git: bool = False
     skip_deploy: bool = False
+    skip_dns: bool = False
+    visibility: Literal["publica", "app"] = "publica"
     dry_run: bool = False
 
 @router.post("/projects/onboard")
@@ -57,6 +59,8 @@ async def onboard_project(req: OnboardRequest, user: User = Depends(get_current_
             intensity=req.intensity,
             skip_git=req.skip_git,
             skip_deploy=req.skip_deploy,
+            skip_dns=req.skip_dns,
+            visibility=req.visibility,
             dry_run=req.dry_run
         )
         return res

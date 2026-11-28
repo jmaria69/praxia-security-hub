@@ -25,6 +25,7 @@ export const OnboardModal: React.FC<OnboardModalProps> = ({ isOpen, onClose, onS
   const [subdomain, setSubdomain] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [intensity, setIntensity] = useState('balanced');
+  const [visibility, setVisibility] = useState<'publica' | 'app'>('publica');
   const [dryRun, setDryRun] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -73,6 +74,7 @@ export const OnboardModal: React.FC<OnboardModalProps> = ({ isOpen, onClose, onS
         repo_name: projectName.trim() || undefined,
         is_private: isPrivate,
         intensity,
+        visibility,
         dry_run: dryRun
       });
       setResult(data);
@@ -313,6 +315,24 @@ export const OnboardModal: React.FC<OnboardModalProps> = ({ isOpen, onClose, onS
                   </select>
                   <p className="text-[11px] text-slate-500 mt-1">
                     Protege contra LLM decompilers y robo de código fuente.
+                  </p>
+                </div>
+
+                {/* Visibilidad en Google */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    Visibilidad en Google
+                  </label>
+                  <select
+                    value={visibility}
+                    onChange={(e) => setVisibility(e.target.value as 'publica' | 'app')}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0A66C2] text-sm text-slate-800 bg-white"
+                  >
+                    <option value="publica">Pública (web o landing: Google la indexa)</option>
+                    <option value="app">App (panel, demo o login: noindex)</option>
+                  </select>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    El DNS se crea en Cloudflare con proxy; si es app, se añade a la regla «noindex subdominios apps».
                   </p>
                 </div>
               </div>

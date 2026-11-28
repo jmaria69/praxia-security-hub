@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from backend.audit.logger import audit_logger
+from backend.orchestration.cloudflare_dns import configurar_dns
 from backend.core.project_registry import (
     ProjectConfig,
     ProjectTechnology,
@@ -398,7 +399,8 @@ class ProjectOnboarder:
         skip_git: bool = False,
         skip_dns: bool = False,
         skip_deploy: bool = False,
-        dry_run: bool = False
+        dry_run: bool = False,
+        visibility: str = "publica",
     ) -> Dict[str, Any]:
         """Complete end-to-end onboarding workflow."""
         p_path = Path(project_path).resolve()
@@ -429,6 +431,17 @@ class ProjectOnboarder:
 
         final_domain = deploy_res.get("domain") or (f"{domain}.praxialabs.com" if domain else f"{proj_id}.praxialabs.com")
 
+        # 3b. Registro DNS en Cloudflare (los DNS de praxialabs.com viven ahí, no en Vercel)
+        dns_res: Dict[str, Any] = {}
+        if not skip_dns and final_domain.endswith(".praxialabs.com"):
+            dns_res = configurar_dns(
+                final_domain,
+                visibilidad=visibility,
+                env=dict(os.environ),
+                env_local=self.praxia_root.parent / "web" / ".env.local",
+                dry_run=dry_run,
+            )
+
         # 4. Praxia Hub Registration
         registered_cfg = None
         if not dry_run:
@@ -452,6 +465,7 @@ class ProjectOnboarder:
             "bla_hardening": bla_res,
             "git_github": git_res,
             "vercel_dns": deploy_res,
+            "cloudflare_dns": dns_res,
             "praxia_registered": registered_cfg is not None
         }
 

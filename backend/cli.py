@@ -77,6 +77,7 @@ def cmd_projects_onboard(args):
         print(f" • Project Name:    {args.name or target_path.name}")
         print(f" • Target Domain:   {args.domain or f'{args.name or target_path.name}.praxialabs.com'}")
         print(f" • BLA Intensity:   {args.intensity}")
+        print(f" • Visibility:      {args.visibility}")
         print(f" • Mode:            {'DRY-RUN (Simulated)' if args.dry_run else 'LIVE EXECUTION'}")
         print("───────────────────────────────────────────────────────────")
     
@@ -89,6 +90,8 @@ def cmd_projects_onboard(args):
         intensity=args.intensity,
         skip_git=args.skip_git,
         skip_deploy=args.skip_deploy,
+        skip_dns=args.skip_dns,
+        visibility=args.visibility,
         dry_run=args.dry_run
     )
     
@@ -390,6 +393,9 @@ def main():
     p_proj_onb.add_argument("--dry-run", action="store_true", help="Simulate onboarding without touching GitHub or Vercel")
     p_proj_onb.add_argument("--skip-git", action="store_true", help="Skip git commit & GitHub repo creation")
     p_proj_onb.add_argument("--skip-deploy", action="store_true", help="Skip DNS and Vercel deployment")
+    p_proj_onb.add_argument("--skip-dns", action="store_true", help="Skip the Cloudflare DNS record")
+    p_proj_onb.add_argument("--visibility", choices=["publica", "app"], default="publica",
+                            help="publica = indexable; app = adds the host to the Cloudflare noindex rule")
     p_proj_onb.set_defaults(func=cmd_projects_onboard)
 
     # audit

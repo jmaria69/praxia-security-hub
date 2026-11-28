@@ -101,6 +101,7 @@ export const api = {
     repo_name?: string;
     is_private?: boolean;
     intensity?: string;
+    visibility?: 'publica' | 'app';
     dry_run?: boolean;
   }) {
     const res = await fetch(`${API_BASE}/projects/onboard`, {

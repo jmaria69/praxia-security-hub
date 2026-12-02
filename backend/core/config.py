@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from typing import Optional
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import AliasChoices, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -30,8 +30,17 @@ class Settings(BaseSettings):
     SIAM_ALERTS_ENABLED: bool = Field(default=True, description="Forward security alerts to SIAM")
 
     # Avisos en tiempo real por Telegram (vacío = desactivado). Nunca poner valores aquí: van en .env
-    TELEGRAM_TOKEN: Optional[str] = Field(default=None, description="Bot token for real-time incident alerts")
-    TELEGRAM_CHAT_ID: Optional[str] = Field(default=None, description="Chat ID that receives the alerts")
+    # Acepta también los nombres del bot de avisos de Praxia (los mismos que usa praxia-growth)
+    TELEGRAM_TOKEN: Optional[str] = Field(
+        default=None,
+        validation_alias=AliasChoices("TELEGRAM_TOKEN", "TELEGRAM_AVISOS_BOT_TOKEN"),
+        description="Bot token for real-time incident alerts",
+    )
+    TELEGRAM_CHAT_ID: Optional[str] = Field(
+        default=None,
+        validation_alias=AliasChoices("TELEGRAM_CHAT_ID", "TELEGRAM_AVISOS_CHAT_ID"),
+        description="Chat ID that receives the alerts",
+    )
 
     # BLA Software Protection Adapter
     BLA_CLI_BIN: str = Field(default="bla", description="BLA executable name or path")

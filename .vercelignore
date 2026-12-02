@@ -1,0 +1,7 @@
+# Vercel deployment ignore rules - Praxia Security Hub
+node_modules
+.next
+.git
+.env*.local
+*.log
+.turbo

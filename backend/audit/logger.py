@@ -92,6 +92,32 @@ class AuditLogger:
         incident_id = cursor.lastrowid
         conn.commit()
         conn.close()
+
+        # Dispatch real-time alert to Telegram
+        try:
+            from backend.core.config import settings
+            import urllib.request
+            import urllib.parse
+            token = settings.TELEGRAM_TOKEN
+            chat_id = settings.TELEGRAM_CHAT_ID
+            if token and chat_id:
+                t_msg = (
+                    f"🛡️ *[PRAXIA SECURITY VIOLATION BLOCKED]*\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"*Proyecto:* `{project_id or 'General'}`\n"
+                    f"*Categoría:* *{category}* ({severity})\n"
+                    f"*Alerta:* {summary}\n"
+                    f"*Acción:* `FAIL_CLOSED_BLOCKED` ⛔\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"Incidente #{incident_id} registrado en Audit Ledger."
+                )
+                t_url = f"https://api.telegram.org/bot{token}/sendMessage"
+                t_data = urllib.parse.urlencode({"chat_id": chat_id, "text": t_msg, "parse_mode": "Markdown"}).encode("utf-8")
+                t_req = urllib.request.Request(t_url, data=t_data)
+                urllib.request.urlopen(t_req, timeout=3)
+        except Exception:
+            pass
+
         return incident_id
 
     def list_events(self, limit: int = 50, project_id: Optional[str] = None) -> list[dict]:

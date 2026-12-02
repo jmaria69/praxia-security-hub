@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     SIAM_API_KEY: Optional[str] = Field(default=None, description="API key to authenticate alerts to SIAM")
     SIAM_ALERTS_ENABLED: bool = Field(default=True, description="Forward security alerts to SIAM")
 
+    # Avisos en tiempo real por Telegram (vacío = desactivado). Nunca poner valores aquí: van en .env
+    TELEGRAM_TOKEN: Optional[str] = Field(default=None, description="Bot token for real-time incident alerts")
+    TELEGRAM_CHAT_ID: Optional[str] = Field(default=None, description="Chat ID that receives the alerts")
+
     # BLA Software Protection Adapter
     BLA_CLI_BIN: str = Field(default="bla", description="BLA executable name or path")
     BLA_DEFAULT_INTENSITY: str = Field(default="balanced", description="Default BLA protection intensity")

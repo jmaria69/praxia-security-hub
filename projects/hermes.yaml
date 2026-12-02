@@ -1,0 +1,22 @@
+id: "hermes"
+name: "Hermes Agent"
+description: "Hermes Agent Gateway & Assistant for Praxia AI Workstation"
+root_path: "/home/jmari/.hermes"
+technology:
+  backend: "Python / CLI / Telegram"
+  build_output: "none"
+protection:
+  enabled: false
+privacy:
+  enabled: true
+  classification_default: "CONFIDENTIAL"
+  fail_closed: true
+  token_vault:
+    enabled: true
+    session_scoped: true
+    ttl_seconds: 86400
+    allow_depseudonymize: true
+allowed_providers:
+  - "openai"
+  - "anthropic"
+  - "ollama"
